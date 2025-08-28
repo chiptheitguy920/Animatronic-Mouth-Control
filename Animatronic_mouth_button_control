@@ -1,0 +1,61 @@
+ #include <Servo.h>
+Servo myservo;  // create servo object to control a servo
+const int buttonPin = 2;  // the number of the pushbutton pin  
+int buttonState = 0;  // variable for reading the pushbutton status
+int pos = 0;    // variable to store the servo position
+int homepos = 30;//starting position of servo
+int openPos = 15;//open position of servo
+int closepos = 0;//fully closed position of servo
+int mouthspeed = 5;//delay to control servo speed in milliseconds
+
+
+
+void setup()   
+{
+  myservo.attach(9);  // attaches the servo on pin 9 to the servo object
+  myservo.write(homepos);
+  Serial.begin(9600); 
+  pinMode(buttonPin, INPUT);
+  delay(500);
+  myservo.write(closepos);
+  delay(500);
+}
+
+void loop()   /*----( LOOP: RUNS CONSTANTLY )----*/
+{
+// read the input pin:
+  // print out the state of the button:
+  buttonState = digitalRead(buttonPin); // read the state of the pushbutton value:
+  delay(1);  // delay in between reads for stability
+    Serial.println(buttonState);
+  
+  if (buttonState == LOW)   // check if the pushbutton is pressed. If it is, the buttonState is LOW:
+  {         
+  
+
+    if(pos==closepos){//if mouth is already closed
+        pos=closepos;//mouth stays closed
+    }
+    else{
+      //if mouth is open, close it
+      for (pos = openPos; pos > closepos; pos -= 1) { // move mouth servo to close pos
+        myservo.write(pos);             
+        delay(mouthspeed);// waits mmouthspeed for the servo to reach the position
+      }
+    }
+  }
+  
+  else//if button is pushed, open mouth
+  {
+    if(pos==openPos){//if mouth is already open
+        pos=openPos;//mouth stays open
+    }    
+    else{
+      for (pos = closepos; pos < openPos; pos += 1) { // move mouth servo to open pos
+        // in steps of 1 degree
+        myservo.write(pos); 
+        delay(mouthspeed);// waits mouthspeed for the servo to reach the position
+      }
+    }
+  }
+}/* --(end main loop )-- */
